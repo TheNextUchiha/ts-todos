@@ -1,0 +1,40 @@
+:root {
+  font-family: Inter, system-ui, sans-serif;
+
+  color-scheme: dark;
+
+  --bg-primary: #17191f;
+  --bg-secondary: #22252d;
+  --bg-tertiary: #2b2f39;
+
+  --text-primary: #e6e8ed;
+  --text-secondary: #9298a5;
+
+  --accent: #818cf8;
+  --accent-hover: #6366f1;
+
+  --border: #343844;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input {
+  font: inherit;
+}

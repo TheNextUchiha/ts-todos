@@ -1,7 +1,13 @@
-const BASE_URL = import.meta.env.API_BASE_URL;
+import axios from 'axios';
 
-export const apiFetch = (endpoint: string, options?: RequestInit) => {
-  const formattedEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
-  return fetch(`${BASE_URL}${formattedEndpoint}`, options);
-};
+const api = axios.create({
+  baseURL: BASE_URL,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  timeout: 10000, // 10s
+});
+
+export default api;

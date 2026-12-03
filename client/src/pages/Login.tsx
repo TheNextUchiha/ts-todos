@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { apiFetch } from '../utils/api';
+import axios from 'axios';
+import api from '../utils/api';
 import type { User } from '../types/user';
+import { Link } from 'react-router';
 
 interface LoginProps {
   onLoginSuccess: (user: User) => void;
@@ -10,29 +12,26 @@ export function Login({ onLoginSuccess }: LoginProps) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(''); // Clear previous errors
+    setLoading(true);
 
-    // Call your Express backend login route
-    apiFetch('/api/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password }),
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error('Invalid username or password');
-        return res.json();
-      })
-      .then((userData: User) => {
-        // Send the user data back up to App.tsx
-        onLoginSuccess(userData);
-      })
-      .catch((err) => {
-        console.log(err);
-        setError(err.message);
-      });
+    try {
+      const res = await api.post<User>('/api/login', { username, password });
+
+      onLoginSuccess(res.data);
+    } catch (err) {
+      if (axios.isAxiosError(err)) {
+        setError(err.response?.data?.message || 'Login failed');
+      } else {
+        setError('Something went wrong');
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -47,10 +46,12 @@ export function Login({ onLoginSuccess }: LoginProps) {
             <div className="mb-3">
               <label className="form-label">Username</label>
               <input
+                id="username"
                 type="text"
                 className="form-control"
+                autoComplete="username"
                 value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                onChange={e => setUsername(e.target.value)}
                 required
               />
             </div>
@@ -58,24 +59,26 @@ export function Login({ onLoginSuccess }: LoginProps) {
             <div className="mb-3">
               <label className="form-label">Password</label>
               <input
+                id="password"
                 type="password"
                 className="form-control"
+                autoComplete="current-password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={e => setPassword(e.target.value)}
                 required
               />
             </div>
 
-            <button type="submit" className="btn btn-primary w-100 mt-2">
-              Login
+            <button type="submit" className="btn btn-primary w-100 mt-2" disabled={loading}>
+              {loading ? 'Logging in...' : 'Login'}
             </button>
           </form>
 
           <hr />
 
-          <a href="#" className="btn btn-primary w-100 mt-2">
+          <Link to="/signup" className="btn btn-primary w-100 mt-2">
             Signup
-          </a>
+          </Link>
         </div>
       </div>
     </div>
